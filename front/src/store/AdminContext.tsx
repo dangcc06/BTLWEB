@@ -2,89 +2,116 @@ import React, {
   createContext,
   useState,
   useContext,
-  useEffect,
   ReactNode,
 } from "react";
 
-// Giữ mock cho các phần khác (employee, customer, transaction)
-import {
-  Branch,
-  InventoryTransaction,
-  Employee,
-  Customer,
-  inventoryTransactions as initialTransactions,
-  employees as initialEmployees,
-  customers as initialCustomers,
-} from "../data/adminMock";
+/* ===================== TYPES ===================== */
 
-interface AdminContextType {
-  branches: Branch[];
-  transactions: InventoryTransaction[];
-  employees: Employee[];
-  customers: Customer[];
-  addEmployee: (emp: Omit<Employee, 'id'>) => void;
-  updateEmployee: (id: number, emp: Partial<Employee>) => void;
-  deleteEmployee: (id: number) => void;
+export interface Branch {
+  id: number;
+  name: string;
+  address: string;
+  manager: string;
+  inventoryCount: number;
 }
 
+export interface Employee {
+  name: string;
+  role: string;
+  id:string;
+  birthDate: string;
+  address: string;
+  phone: string;
+  email: string;
+  salary: number;
+}
+
+export interface InventoryTransaction {
+  id: number;
+  productName: string;
+  quantity: number;
+  branchId: number;
+  date: string;
+}
+
+export interface Customer {
+  id: number;
+  username: string;
+  name: string;
+  email: string;
+}
+
+
+/* ===================== CONTEXT TYPE ===================== */
+
+interface AdminContextType {
+  /* ✅ BRANCH */
+  branches: Branch[];
+  setBranches: React.Dispatch<React.SetStateAction<Branch[]>>;
+
+  /* ✅ EMPLOYEE */
+  employees: Employee[];
+  setEmployees: React.Dispatch<React.SetStateAction<Employee[]>>;
+
+  /* ✅ CUSTOMER */
+  customers: Customer[];
+  setCustomers: React.Dispatch<React.SetStateAction<Customer[]>>;
+
+  /* ✅ TRANSACTION */
+  transactions: InventoryTransaction[];
+  setTransactions: React.Dispatch<
+    React.SetStateAction<InventoryTransaction[]>
+  >;
+
+  /* ✅ CRUD LOCAL (OPTION) */
+ 
+}
+
+/* ===================== CONTEXT ===================== */
+
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
+
+/* ===================== PROVIDER ===================== */
 
 export const AdminProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
-  // 🔥 Chi nhánh LẤY TỪ DATABASE chứ không dùng mock
+  /* ✅ STATE – CHỈ LƯU, KHÔNG FETCH */
   const [branches, setBranches] = useState<Branch[]>([]);
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [transactions, setTransactions] = useState<InventoryTransaction[]>([]);
 
-  const [transactions] =
-    useState<InventoryTransaction[]>(initialTransactions);
-  const [employees, setEmployees] = useState<Employee[]>(initialEmployees);
-  const [customers] = useState<Customer[]>(initialCustomers);
-
-  /** 🔥 FETCH CHI NHÁNH TỪ BACKEND */
-  const fetchBranches = async () => {
-    try {
-      const res = await fetch("http://localhost:3000/api/branch/all");
-      const data = await res.json();
-      setBranches(data);
-    } catch (err) {
-      console.error("Lỗi lấy danh sách chi nhánh:", err);
-    }
-  };
-
-  useEffect(() => {
-    fetchBranches();
-  }, []);
-
-  // Mock functions for employee management
-  const addEmployee = (emp: Omit<Employee, 'id'>) => {
-    const newEmp = { ...emp, id: Math.max(...employees.map(e => e.id), 0) + 1 };
-    setEmployees([...employees, newEmp]);
-  };
-
-  const updateEmployee = (id: number, emp: Partial<Employee>) => {
-    setEmployees(employees.map(e => e.id === id ? { ...e, ...emp } : e));
-  };
-
-  const deleteEmployee = (id: number) => {
-    setEmployees(employees.filter(e => e.id !== id));
-  };
-
+  /* ✅ CRUD  */
+  
   return (
     <AdminContext.Provider
       value={{
+        /* ✅ BRANCH */
         branches,
-        transactions,
+        setBranches,
+
+        /* ✅ EMPLOYEE */
         employees,
+        setEmployees,
+
+        /* ✅ CUSTOMER */
         customers,
-        addEmployee,
-        updateEmployee,
-        deleteEmployee,
+        setCustomers,
+
+        /* ✅ TRANSACTION */
+        transactions,
+        setTransactions,
+
+        
       }}
     >
       {children}
     </AdminContext.Provider>
   );
 };
+
+/* ===================== HOOK ===================== */
 
 export const useAdmin = () => {
   const context = useContext(AdminContext);

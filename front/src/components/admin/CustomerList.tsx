@@ -1,44 +1,58 @@
-import React from 'react';
-import { useAdmin } from '../../store/AdminContext';
+import React, { useEffect, useState } from "react";
+import { useAdmin } from "../../store/AdminContext";
 
 export const CustomerList: React.FC = () => {
-  const { customers } = useAdmin();
+  const { customers, setCustomers } = useAdmin();
+  const [loading, setLoading] = useState(true);
+
+  const fetchCustomers = async () => {
+    try {
+      const res = await fetch("http://localhost:3000/api/customer/all");
+      const data = await res.json();
+
+      setCustomers(data); // ✅ đúng schema mới: id, username, full_name, email
+    } catch (err) {
+      console.error("❌ Lỗi tải danh sách khách hàng:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchCustomers();
+  }, []);
 
   return (
     <div className="admin-card">
-      <h3>Khách hàng đã mua</h3>
-      <div className="table-responsive">
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Tên</th>
-              <th>Email</th>
-              <th>Tổng đơn</th>
-              <th>Tổng chi tiêu</th>
-              <th>Lần mua cuối</th>
-              <th>Trạng thái</th>
-            </tr>
-          </thead>
-          <tbody>
-            {customers.map(customer => (
-              <tr key={customer.id}>
-                <td>#{customer.id}</td>
-                <td>{customer.name}</td>
-                <td>{customer.email}</td>
-                <td>{customer.totalOrders}</td>
-                <td>{customer.totalSpent.toLocaleString()}đ</td>
-                <td>{customer.lastPurchaseDate}</td>
-                <td>
-                  <span className={`badge ${customer.status === 'active' ? 'badge-success' : 'badge-warning'}`}>
-                    {customer.status === 'active' ? 'Hoạt động' : 'Không hoạt động'}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <h3>Danh sách khách hàng</h3>
+
+      {loading ? (
+        <p>Đang tải...</p>
+      ) : (
+        <div className="table-responsive">
+  <table className="admin-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Username</th>
+        <th>Họ tên</th>
+        <th>Email</th>
+      </tr>
+    </thead>
+    <tbody>
+      {customers.map((customer) => (
+        <tr key={customer.id}>
+          <td>#{customer.id}</td>
+          <td>{customer.username}</td>
+          <td>{customer.name}</td>
+          <td>{customer.email}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+      )}
     </div>
   );
 };

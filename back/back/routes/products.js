@@ -4,7 +4,7 @@ var db = require("../db");
 
 // Lấy tất cả sản phẩm
 router.get("/", function (req, res) {
-  const sql = "SELECT * FROM mathang WHERE is_deleted = 0 ORDER BY id ASC";
+  const sql = "SELECT * FROM mathang ";
 
   db.query(sql, (err, results) => {
     if (err) {

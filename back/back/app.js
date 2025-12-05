@@ -11,7 +11,10 @@ var db = require("./db");
 var authRouter = require("./routes/auth");
 var productsRouter = require("./routes/products");
 var orderRouter = require("./routes/order");
-var branchRouter = require("./routes/branch");   // 🔥 THÊM ROUTE CHI NHÁNH
+var branchRouter = require("./routes/branch");     
+var customerRouter = require("./routes/customer"); // ✅ THÊM CUSTOMER
+var employeeRouter = require("./routes/employee"); // ✅ THÊM EMPLOYEE
+
 
 var cors = require("cors");
 
@@ -50,7 +53,11 @@ app.use(express.static(path.join(__dirname, "public")));
 app.use("/api/auth", authRouter);
 app.use("/api/products", productsRouter);
 app.use("/api/order", orderRouter);
-app.use("/api/branch", branchRouter);  // 🔥 THÊM ROUTE CHI NHÁNH
+app.use("/api/branch", branchRouter);
+
+app.use("/api/customer", customerRouter); // ✅ GẮN CUSTOMER
+app.use("/api/employee", employeeRouter); // ✅ GẮN EMPLOYEE
+
 
 /* ------------------ 404 HANDLER ------------------ */
 app.use(function (req, res, next) {
