@@ -97,7 +97,7 @@ export const AdminDashboard: React.FC = () => {
               </div>
             </div>
 
-            {/* Recent Activity Section (Mock) */}
+            {/* Recent Activity Section */}
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
               <div className="flex items-center gap-2 mb-6">
                 <TrendingUp className="text-red-600" size={20} />
@@ -105,16 +105,22 @@ export const AdminDashboard: React.FC = () => {
               </div>
 
               <div className="space-y-4">
-                {[1, 2, 3].map((_, i) => (
-                  <div key={i} className="flex items-center gap-4 p-3 hover:bg-gray-50 rounded-lg transition-colors border-b border-gray-50 last:border-0">
-                    <div className="w-2 h-2 rounded-full bg-red-500"></div>
-                    <div className="flex-1">
-                      <p className="text-sm font-medium text-gray-900">Đơn hàng mới #ORD-{1000 + i}</p>
-                      <p className="text-xs text-gray-500">Vừa xong - Khách hàng Nguyễn Văn {String.fromCharCode(65 + i)}</p>
+                {transactions.length === 0 ? (
+                  <p className="text-gray-500 text-sm">Chưa có giao dịch nào.</p>
+                ) : (
+                  transactions.slice(0, 5).map((order: any) => (
+                    <div key={order.transaction_id || order.order_id || Math.random()} className="flex items-center gap-4 p-3 hover:bg-gray-50 rounded-lg transition-colors border-b border-gray-50 last:border-0">
+                      <div className="w-2 h-2 rounded-full bg-green-500"></div>
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-gray-900">Đơn hàng #{order.order_id}</p>
+                        <p className="text-xs text-gray-500">{order.full_name} - {order.order_date ? new Date(order.order_date).toLocaleString('vi-VN') : 'Vừa xong'}</p>
+                      </div>
+                      <span className="text-sm font-bold text-gray-900">
+                        {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(order.total_price || 0)}
+                      </span>
                     </div>
-                    <span className="text-sm font-bold text-gray-900">+ {500 + i * 100}.000 ₫</span>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </div>
           </div>

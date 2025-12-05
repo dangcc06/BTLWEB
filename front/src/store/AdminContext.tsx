@@ -3,6 +3,7 @@ import React, {
   useState,
   useContext,
   ReactNode,
+  useEffect,
 } from "react";
 
 /* ===================== TYPES ===================== */
@@ -18,7 +19,7 @@ export interface Branch {
 export interface Employee {
   name: string;
   role: string;
-  id:string;
+  id: string;
   birthDate: string;
   address: string;
   phone: string;
@@ -63,8 +64,8 @@ interface AdminContextType {
     React.SetStateAction<InventoryTransaction[]>
   >;
 
-  /* ✅ CRUD LOCAL (OPTION) */
- 
+  /* ✅ UTILS */
+  refreshData: () => Promise<void>;
 }
 
 /* ===================== CONTEXT ===================== */
@@ -76,14 +77,45 @@ const AdminContext = createContext<AdminContextType | undefined>(undefined);
 export const AdminProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
-  /* ✅ STATE – CHỈ LƯU, KHÔNG FETCH */
   const [branches, setBranches] = useState<Branch[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [transactions, setTransactions] = useState<InventoryTransaction[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  /* ✅ CRUD  */
-  
+  const refreshData = async () => {
+    setLoading(true);
+    try {
+      const [empRes, branchRes, custRes, orderRes] = await Promise.all([
+        fetch("http://localhost:3000/api/employee/all"),
+        fetch("http://localhost:3000/api/branch/all"),
+        fetch("http://localhost:3000/api/customer/all"),
+        fetch("http://localhost:3000/api/order/all"), // Use order history as transactions/orders
+      ]);
+
+      if (empRes.ok) setEmployees(await empRes.json());
+      if (branchRes.ok) setBranches(await branchRes.json());
+      if (custRes.ok) setCustomers(await custRes.json());
+      if (orderRes.ok) {
+        // Map orders to transactions format if needed, or just store them separately
+        // For now, let's keep transactions as is but maybe we should add 'orders' to context
+        const orders = await orderRes.json();
+        // Quick adaptation for Overview: map orders to "transactions" for visual compatibility if needed
+        // But better to expose orders directly. Let's update the Context Interface first.
+        setTransactions(orders);
+      }
+
+    } catch (error) {
+      console.error("Failed to fetch admin data", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    refreshData();
+  }, []);
+
   return (
     <AdminContext.Provider
       value={{
@@ -103,7 +135,8 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({
         transactions,
         setTransactions,
 
-        
+        /* ✅ UTILS */
+        refreshData,
       }}
     >
       {children}
