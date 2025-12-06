@@ -44,7 +44,7 @@ export const AdminOrders: React.FC = () => {
 
   return (
     <div className="p-6">
-      <h2 className="text-2xl font-bold mb-6 text-gray-800">Lịch sử đơn hàng (Từ Database)</h2>
+      <h2 className="text-2xl font-bold mb-6 text-gray-800">Lịch sử đơn hàng </h2>
 
       {/* 🟩 LIST ORDERS */}
       <div className="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100">

@@ -13,8 +13,9 @@ export interface Branch {
   name: string;
   address: string;
   manager: string;
-  inventoryCount: number;
+  stock: number;          // thêm trường mới lấy từ API tonkho_chinhanh
 }
+
 
 export interface Employee {
   name: string;
