@@ -57,6 +57,7 @@ export const EmployeeList: React.FC = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
+      
 
       if (res.ok) {
         setIsModalOpen(false);

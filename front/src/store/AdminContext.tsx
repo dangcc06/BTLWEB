@@ -88,7 +88,7 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({
     setLoading(true);
     try {
       const [empRes, branchRes, custRes, orderRes] = await Promise.all([
-        fetch("http://localhost:3000/api/employee/all"),
+        fetch("http://localhost:3000/api/employee"),
         fetch("http://localhost:3000/api/branch/all"),
         fetch("http://localhost:3000/api/customer/all"),
         fetch("http://localhost:3000/api/order/all"), // Use order history as transactions/orders
