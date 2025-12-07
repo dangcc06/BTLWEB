@@ -14,6 +14,7 @@ var orderRouter = require("./routes/order");
 var branchRouter = require("./routes/branch");     
 var customerRouter = require("./routes/customer"); // ✅ THÊM CUSTOMER
 var employeeRouter = require("./routes/employee"); // ✅ THÊM EMPLOYEE
+var indexRouter = require("./routes/index");
 
 
 var cors = require("cors");
@@ -57,6 +58,8 @@ app.use("/api/branch", branchRouter);
 
 app.use("/api/customer", customerRouter); // ✅ GẮN CUSTOMER
 app.use("/api/employee", employeeRouter); // ✅ GẮN EMPLOYEE
+app.use("/api", indexRouter);
+
 
 
 /* ------------------ 404 HANDLER ------------------ */
