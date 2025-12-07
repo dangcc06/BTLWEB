@@ -42,8 +42,19 @@ router.post("/", (req, res) => {
 router.put("/:id", (req, res) => {
   const { tenMatHang, soLuongTon, donGia, image_url, moTa } = req.body;
 
-  const sql =
-    "UPDATE mathang SET tenMatHang`=?, soLuongTon`=?, donGia`=?, image_url`=?, `moTa`=? WHERE id=? AND is_deleted = 0";
+  // ❌ Bản cũ bị sai dấu backtick → gây lỗi SQL
+  // ❌ UPDATE mathang SET tenMatHang`=?, soLuongTon`=?, ...
+
+  // ✅ Bản mới chuẩn MySQL
+  const sql = `
+    UPDATE mathang 
+    SET tenMatHang = ?, 
+        soLuongTon = ?, 
+        donGia = ?, 
+        image_url = ?, 
+        moTa = ?
+    WHERE id = ? AND is_deleted = 0
+  `;
 
   db.query(sql, [tenMatHang, soLuongTon, donGia, image_url, moTa, req.params.id], (err, result) => {
     if (err) {
@@ -55,17 +66,17 @@ router.put("/:id", (req, res) => {
 });
 
 // ==========================
-// Xóa mềm sản phẩm
+// Xóa  sản phẩm
 // ==========================
 router.delete("/:id", (req, res) => {
-  const sql = "UPDATE mathang SET is_deleted = 1 WHERE id=?";
+  const sql = "DELETE FROM mathang WHERE id=?";
 
   db.query(sql, [req.params.id], (err, result) => {
     if (err) {
       console.error("SQL ERROR:", err);
       return res.status(500).json({ msg: "Lỗi xóa sản phẩm", error: err.message });
     }
-    res.json({ msg: "Xóa thành công" });
+    res.json({ msg: "Xóa thành công (đã xóa khỏi database)" });
   });
 });
 

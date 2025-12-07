@@ -54,7 +54,7 @@ export const AdminDashboard: React.FC = () => {
         // DASHBOARD
         return (
           <div className="space-y-6">
-            
+
             {/* SUMMARY CARDS */}
             <div className="flex items-center justify-between">
               <h2 className="text-2xl font-bold text-gray-800">Tổng quan hệ thống</h2>
@@ -127,7 +127,15 @@ export const AdminDashboard: React.FC = () => {
                     {topProducts.map(item => (
                       <tr key={item.id} className="border-b hover:bg-gray-50">
                         <td className="py-3 flex items-center gap-3">
-                          <img src={item.image_url} className="w-10 h-10 rounded border" />
+                          <img
+                            src={item.image_url?.startsWith('http') ? item.image_url : `/images/${item.image_url}`}
+                            onError={(e) => {
+                              const target = e.target as HTMLImageElement;
+                              target.onerror = null;
+                              target.src = "https://placehold.co/100?text=Error";
+                            }}
+                            className="w-10 h-10 rounded border object-cover"
+                          />
                           <span>{item.tenMatHang}</span>
                         </td>
                         <td className="py-3">{item.total_sold}</td>
